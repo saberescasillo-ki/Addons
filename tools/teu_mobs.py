@@ -56,14 +56,12 @@ BP = os.path.join(OUT, "TEUMobs_BP")
 RP = os.path.join(OUT, "TEUMobs_RP")
 MCADDON = os.path.join(OUT, "TEUMobs.mcaddon")
 NAME = "TEU Mobs"
-VERSION = [1, 6, 0]
+VERSION = [1, 7, 0]
 UUIDS = dict(bp="3b8e1f64-7a29-4c51-9d0e-2f6a8c4b7e13", bp_data="c1d74e98-5b36-4a2f-8e61-0a9f3d7c2b54",
              bp_script="8f2a6c31-9e47-4d18-b5a3-6c0e1f9d4a72", rp="5e9c2b17-4f83-4a6d-a1c8-7d3e0b6f2c95",
              rp_res="a4f61d38-2c95-4e7b-9b14-e8c3f0a5d261")
 
-MOBS = """torpendo hovering_inferno soulerized_ghast winter_breeze endersent unholy_assalter ghast_balloon
-angry_strider flying_shulker astral_orbiter creether prismider lurer drowned_shark
-praiser exorcist abyss_guardian crystalized orthoceras grand_guritavoid""".split()
+MOBS = """torpendo hovering_inferno soulerized_ghast unholy_assalter ghast_balloon prismider praiser exorcist""".split()
 REMOVED = {"mob:wanderer", "mob:evupul", "mob:illager_balloon", "mob:shulk_jouster",
            # 1.4: also left out at the user's request (with their minions, items and structures)
            "mob:redstone_golem", "mob:eternal_iris", "mob:shulk", "mob:blighted_eye", "mob:end_mooshroom",
@@ -75,7 +73,9 @@ REMOVED = {"mob:wanderer", "mob:evupul", "mob:illager_balloon", "mob:shulk_joust
            # 1.5
            "boss:sightful_obelisk_of_ender", "mob:supreme_ender_eye", "mob:drenched_squid",
            # 1.6
-           "mob:sculk_intro", "projectile:monstrosity_spawning"}
+           "boss:sculk_boss", "mob:sculk_intro", "projectile:monstrosity_spawning",
+           # 1.7: only the bosses and eight mobs stay
+           "mob:winter_breeze", "mob:endersent", "mob:angry_strider", "mob:flying_shulker", "mob:astral_orbiter", "mob:creether", "mob:lurer", "mob:drowned_shark", "mob:abyss_guardian", "mob:crystalized", "mob:orthoceras", "mob:grand_guritavoid"}
 BOSSES = ["boss:floral_amalgam", "boss:primordial_wyrm", "boss:primordial_wyrm_clone", "boss:pyrogen",
           
           "boss:void_pope"]
@@ -164,8 +164,11 @@ STRUCTURES = {
     "voidstructure4": (END, END_Y, 0.4, "after_surface_pass"),
 }
 
+# 1.7: only the Void Pope's sanctuary (its ritual) stays
+STRUCTURES = {k: v for k, v in STRUCTURES.items() if k == "voidstructure4"}
+
 # too big for a feature: a command block placed by the feature loads them (as in the add-on)
-LOADED = {"endtrialchamberscommand": "endtrialchamber", "cryochamberscommand": "cryochambers"}
+LOADED = {}
 
 NAMES = {"mob:soulerized_ghast": "Soulerized Ghast"}
 # decoration entities of the structures (beams of the crystal beacons), kept as they are
@@ -262,9 +265,8 @@ def adapt_structures(src, keep_ids):
 
 BOSS_DIMS = {"boss:floral_amalgam": "overworld", "boss:primordial_wyrm": "overworld", "boss:primordial_wyrm_clone": "overworld",
              "boss:pyrogen": "nether", "boss:void_pope": "the_end"}
-DIM_POOL = {"the_end": ["mob:flying_shulker", "mob:torpendo", "mob:endersent", "mob:grand_guritavoid"],
-            "nether": ["mob:crystalized", "mob:creether", "mob:hovering_inferno"],
-            "overworld": ["mob:winter_breeze", "mob:drowned_shark"]}
+DIM_POOL = {"the_end": ["mob:torpendo"], "nether": ["mob:hovering_inferno", "mob:prismider"], "overworld": []}
+WEIGHT = {"mob:soulerized_ghast": 4}      # after balancing: asked to be rarer
 
 
 # --- 1.1 balance ---------------------------------------------------------------------------------
@@ -573,6 +575,9 @@ def build(src_dir):
             have.add(ident)
             if ident != "boss:primordial_wyrm":
                 extras.balance_spawns(data, load(os.path.join(BP, src.entities[ident])))
+                if ident in WEIGHT:
+                    for c in data["minecraft:spawn_rules"]["conditions"]:
+                        c["minecraft:weight"] = {"default": WEIGHT[ident]}
             dump(os.path.join(BP, os.path.relpath(path, src_bp)), data)
     for ident, spec in NEW_SPAWNS.items():
         assert ident not in have, ident
