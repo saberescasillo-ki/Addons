@@ -470,3 +470,162 @@ def drop_commands_naming(data, ids):
                 walk(v)
     walk(data)
     return data
+
+
+# --- 1.5 ------------------------------------------------------------------------------------------
+def _max_stat(e, key):
+    best = 0
+    for h in [e.get("components", {})] + list(e.get("component_groups", {}).values()):
+        v = h.get(key)
+        if isinstance(v, dict):
+            x = v.get("max", v.get("value")) if key == "minecraft:health" else v.get("damage")
+            if isinstance(x, list):
+                x = max(x)
+            if isinstance(x, dict):
+                x = x.get("range_max", x.get("max", 0))
+            if isinstance(x, (int, float)):
+                best = max(best, x)
+    return best
+
+
+# tier -> weight, largest herd, density limit, needs normal difficulty or harder
+TIERS = [(3, (12, 3, 4, False)), (6, (6, 2, 3, False)), (10, (3, 1, 2, True)), (1e9, (1, 1, 1, True))]
+
+
+def threat(entity):
+    e = entity["minecraft:entity"]
+    return _max_stat(e, "minecraft:health") / 20 + _max_stat(e, "minecraft:attack") / 4
+
+
+def balance_spawns(rule, entity):
+    """Weight, herd and density by how dangerous the mob is (health and damage): the
+    weakest are common and come in groups, the strongest are rare, alone and only from
+    Normal difficulty up."""
+    t = threat(entity)
+    weight, herd, dens, hard = next(v for lim, v in TIERS if t < lim)
+    for c in rule["minecraft:spawn_rules"]["conditions"]:
+        c["minecraft:weight"] = {"default": weight}
+        c["minecraft:herd"] = {"min_size": 1, "max_size": herd}
+        c["minecraft:density_limit"] = {"surface": dens, "underground": dens}
+        if hard:
+            c["minecraft:difficulty_filter"] = {"min": "normal", "max": "hard"}
+    return t
+
+
+# vanilla hostile families native to each dimension
+VANILLA_HOSTILE = {
+    "nether": ["blaze", "ghast", "piglin", "piglin_brute", "hoglin", "zoglin", "magmacube", "wither", "wither_skeleton",
+               "zombie_pigman", "skeleton_horse_nether"],
+    "the_end": ["enderman", "endermite", "shulker", "dragon"],
+}
+
+
+def same_dimension_peace(data, dim, all_teu_dims):
+    """Hostile mobs leave alone the hostile mobs of their own dimension (the pack's and the
+    vanilla ones); they may still fight the hostile mobs of other dimensions. Adds a family
+    teu_<dim>, keeps targets of that dimension out of every target filter, and ignores the
+    damage they would deal each other."""
+    e = data["minecraft:entity"]
+    fam = f"teu_{dim}"
+    tf = e.setdefault("components", {}).setdefault("minecraft:type_family", {"family": []})
+    if fam not in tf.get("family", []):
+        tf.setdefault("family", []).append(fam)
+    if dim == "overworld":
+        friends = [{"all_of": [{"test": "is_family", "subject": "other", "value": "monster"}]
+                    + [{"test": "is_family", "subject": "other", "operator": "!=", "value": f"teu_{d}"}
+                       for d in all_teu_dims if d != "overworld"]
+                    + [{"test": "is_family", "subject": "other", "operator": "!=", "value": v}
+                       for vs in VANILLA_HOSTILE.values() for v in vs]}]
+    else:
+        friends = [{"test": "is_family", "subject": "other", "value": v} for v in VANILLA_HOSTILE[dim]]
+    friends.append({"test": "is_family", "subject": "other", "value": fam})
+    exclude = {"none_of": friends}
+
+    def walk(o):
+        if isinstance(o, dict):
+            for k, v in o.items():
+                if k in ("minecraft:behavior.nearest_attackable_target", "minecraft:behavior.nearest_prioritized_attackable_target",
+                         "minecraft:behavior.hurt_by_target") and isinstance(v, dict):
+                    ets = v.get("entity_types")
+                    if isinstance(ets, dict):
+                        ets = [ets]
+                    if isinstance(ets, list):
+                        for et in ets:
+                            f = et.get("filters")
+                            et["filters"] = {"all_of": [f, exclude]} if f else exclude
+                        v["entity_types"] = ets
+                    elif k == "minecraft:behavior.hurt_by_target":
+                        v["entity_types"] = [{"filters": exclude}]
+                walk(v)
+        elif isinstance(o, list):
+            for v in o:
+                walk(v)
+    walk(e)
+    ds = e["components"].get("minecraft:damage_sensor")
+    trig = {"on_damage": {"filters": {"any_of": friends}}, "deals_damage": False}
+    if isinstance(ds, dict):
+        t = ds.get("triggers")
+        ds["triggers"] = [trig] + (t if isinstance(t, list) else [t] if t else [])
+    else:
+        e["components"]["minecraft:damage_sensor"] = {"triggers": [trig]}
+    return data
+
+
+BOSS_EGGS = {"boss:floral_amalgam": ("Floral Amalgam", "#2f5a24", "#e86fb0"),
+             "boss:primordial_wyrm": ("Primordial Wyrm", "#0b2238", "#3fc4c9"),
+             "boss:pyrogen": ("Pyrogen", "#3a1405", "#ff8a1f"),
+             "boss:sculk_boss": ("Sculk Monstrosity", "#0b1d24", "#2fd3d8"),
+             "boss:void_pope": ("Void Pope", "#160826", "#b45cff")}
+
+
+def egg_icon(path, base, spots):
+    from PIL import Image
+    hx = lambda h: tuple(int(h[i:i + 2], 16) for i in (1, 3, 5))
+    b, s = hx(base), hx(spots)
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    for y in range(16):
+        for x in range(16):
+            dx, dy = (x - 7.5) / 5.6, (y - 8.8) / 6.6 if y >= 8 else (y - 8.8) / 7.4
+            if dx * dx + dy * dy <= 1:
+                shade = 1.15 - 0.45 * (dx + 1) / 2 - 0.2 * (y / 16)
+                c = s if ((x * 7 + y * 13) % 9 in (0, 1) and 2 < y < 14) else b
+                img.putpixel((x, y), tuple(max(0, min(255, int(v * shade))) for v in c) + (255,))
+            elif dx * dx + dy * dy <= 1.25:
+                img.putpixel((x, y), (20, 20, 24, 255))
+    # a gold crown mark: these are bosses
+    for x in (5, 7, 9):
+        img.putpixel((x, 1), (255, 210, 60, 255))
+    for x in range(5, 10):
+        img.putpixel((x, 2), (255, 210, 60, 255))
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    img.save(path)
+
+
+def write_boss_eggs(bp, rp, entities):
+    """Boss spawn eggs as items of their own, in a creative group of their own
+    ("TEU: jefes"), apart from the normal spawn eggs."""
+    item_tex = os.path.join(rp, "textures", "item_texture.json")
+    atlas = load(item_tex) if os.path.isfile(item_tex) else {"resource_pack_name": "teu_mobs",
+                                                           "texture_name": "atlas.items", "texture_data": {}}
+    items = []
+    for boss, (label, base, spots) in BOSS_EGGS.items():
+        if boss not in entities:
+            continue
+        name = boss.split(":")[1]
+        ident = f"teu_mobs:egg_{name}"
+        icon = f"teu_egg_{name}"
+        egg_icon(os.path.join(rp, "textures", "items", "teu_mobs", icon + ".png"), base, spots)
+        atlas["texture_data"][icon] = {"textures": f"textures/items/teu_mobs/{icon}"}
+        dump(os.path.join(bp, "items", "teu_mobs", f"egg_{name}.json"), {
+            "format_version": "1.21.40", "minecraft:item": {
+                "description": {"identifier": ident,
+                                "menu_category": {"category": "items", "group": "teu_mobs:boss_eggs"}},
+                "components": {"minecraft:icon": icon, "minecraft:display_name": {"value": f"Generar {label}"},
+                               "minecraft:glint": True, "minecraft:entity_placer": {"entity": boss}}}})
+        items.append(ident)
+    dump(item_tex, atlas)
+    dump(os.path.join(bp, "item_catalog", "crafting_item_catalog.json"), {
+        "format_version": "1.21.60", "minecraft:crafting_items_catalog": {"categories": [{
+            "category_name": "items", "groups": [{
+                "group_identifier": {"icon": items[0], "name": "teu_mobs:boss_eggs"}, "items": items}]}]}})
+    return items

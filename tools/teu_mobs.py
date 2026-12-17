@@ -56,13 +56,13 @@ BP = os.path.join(OUT, "TEUMobs_BP")
 RP = os.path.join(OUT, "TEUMobs_RP")
 MCADDON = os.path.join(OUT, "TEUMobs.mcaddon")
 NAME = "TEU Mobs"
-VERSION = [1, 4, 0]
+VERSION = [1, 5, 0]
 UUIDS = dict(bp="3b8e1f64-7a29-4c51-9d0e-2f6a8c4b7e13", bp_data="c1d74e98-5b36-4a2f-8e61-0a9f3d7c2b54",
              bp_script="8f2a6c31-9e47-4d18-b5a3-6c0e1f9d4a72", rp="5e9c2b17-4f83-4a6d-a1c8-7d3e0b6f2c95",
              rp_res="a4f61d38-2c95-4e7b-9b14-e8c3f0a5d261")
 
 MOBS = """torpendo hovering_inferno soulerized_ghast winter_breeze endersent unholy_assalter ghast_balloon
-angry_strider flying_shulker astral_orbiter creether prismider drenched_squid lurer drowned_shark
+angry_strider flying_shulker astral_orbiter creether prismider lurer drowned_shark
 praiser exorcist abyss_guardian crystalized orthoceras grand_guritavoid""".split()
 REMOVED = {"mob:wanderer", "mob:evupul", "mob:illager_balloon", "mob:shulk_jouster",
            # 1.4: also left out at the user's request (with their minions, items and structures)
@@ -71,12 +71,14 @@ REMOVED = {"mob:wanderer", "mob:evupul", "mob:illager_balloon", "mob:shulk_joust
            "mob:solaling", "mob:solaronemone", "mob:sky_seeker", "mob:sky_seeker_sleeping", "mob:void_wyrmling",
            "mob:juvenile_pet_wyrm", "mob:deer", "mob:turkey", "boss:astrageldon", "projectile:stellar_communicator",
            "projectile:astrageldon_summon", "mob:sand_cyclord", "boss:irradiated_ghast",
-           "boss:irradiated_ghast_sleeping"}
+           "boss:irradiated_ghast_sleeping",
+           # 1.5
+           "boss:sightful_obelisk_of_ender", "mob:supreme_ender_eye", "mob:drenched_squid"}
 BOSSES = ["boss:floral_amalgam", "boss:primordial_wyrm", "boss:primordial_wyrm_clone", "boss:pyrogen", "boss:sculk_boss",
           
-          "boss:sightful_obelisk_of_ender", "boss:void_pope"]
+          "boss:void_pope"]
 # what summons the bosses (the item placers and projectiles are entities too)
-SUMMONERS = ["item:genesis_seed", "mob:supreme_ender_eye", "mob:sculk_intro",
+SUMMONERS = ["item:genesis_seed", "mob:sculk_intro",
              "mob:tempered_forge"]
 NEVER = {"mechanic:entity_spawner", "mechanic:sf_entity_spawner", "mechanic:biome_ambience_tif",
          "mechanic:equipment_commands", "mechanic:meteor_spawner", "mechanic:meteor_shower", "mechanic:wind_noise",
@@ -86,8 +88,8 @@ NEVER = {"mechanic:entity_spawner", "mechanic:sf_entity_spawner", "mechanic:biom
          "item:dragonchick_egg", "item:bottle_of_souls",
          # the bosses have arenas now: no boss sleeping in a structure; the Torpendo lunges itself
          "item:torpendo_dash"} | REMOVED
-SUMMON_ITEMS = {"item:genesis_seed", "item:supreme_ender_eye", "item:heart_of_darkness"}
-SUMMON_BLOCKS = {"block:tempered_forge", "block:obelisk_frame", "block:ascendant_block"}
+SUMMON_ITEMS = {"item:genesis_seed", "item:heart_of_darkness"}
+SUMMON_BLOCKS = {"block:tempered_forge", "block:ascendant_block"}
 
 # custom biome tag -> the vanilla biome that biome replaced (its tags)
 BIOME_TAGS = {
@@ -158,7 +160,6 @@ STRUCTURES = {
     # the bosses' own arenas from the add-on: the irradiated home (the sleeping Nuclear
     # Ghast, woken by the Inferno Death Whistle), the obelisk shrine (its frame, for the
     # Supreme Eye of Ender) and the void sanctuary (the Void Pope's ritual)
-    "portalstructure3": (END, END_Y, 0.4, "after_surface_pass"),
     "voidstructure4": (END, END_Y, 0.4, "after_surface_pass"),
 }
 
@@ -173,9 +174,6 @@ DECOR = {"mob:ender_crystal_beacon", "mob:cloud_crystal_beacon"}
 SUMMON_RECIPES = {
     "block:ascendant_block": (["ABA", "BCB", "ABA"], {"A": "crying_obsidian", "B": "ender_eye", "C": "nether_star"}),
     "item:genesis_seed": (["ABA", "BCB", "ABA"], {"A": "spore_blossom", "B": "moss_block", "C": "golden_apple"}),
-    "item:supreme_ender_eye": ([" A ", "CBD", " E "], {"A": "shulker_shell", "B": "ender_eye", "C": "end_crystal",
-                                                        "D": "dragon_breath", "E": "nether_star"}),
-    "block:obelisk_frame": (["ABA", "BCB", "ABA"], {"A": "end_stone_bricks", "B": "obsidian", "C": "ender_eye"}),
     "item:heart_of_darkness": (["ABA", "BCB", "ABA"], {"A": "echo_shard", "B": "sculk_catalyst", "C": "recovery_compass"}),
     "block:tempered_forge": (["ABA", "CDC", "EFE"], {"A": "magma_block", "B": "blaze_rod", "C": "gold_block",
                                                      "D": "blast_furnace", "E": "crying_obsidian", "F": "netherite_block"}),
@@ -262,6 +260,8 @@ def adapt_structures(src, keep_ids):
     return done
 
 
+BOSS_DIMS = {"boss:floral_amalgam": "overworld", "boss:primordial_wyrm": "overworld", "boss:primordial_wyrm_clone": "overworld",
+             "boss:sculk_boss": "overworld", "boss:pyrogen": "nether", "boss:void_pope": "the_end"}
 DIM_POOL = {"the_end": ["mob:flying_shulker", "mob:torpendo", "mob:endersent", "mob:grand_guritavoid"],
             "nether": ["mob:crystalized", "mob:creether", "mob:hovering_inferno"],
             "overworld": ["mob:winter_breeze", "mob:drowned_shark"]}
@@ -571,10 +571,43 @@ def build(src_dir):
                     c["minecraft:weight"] = {"default": 1}
                     c["minecraft:density_limit"] = {"surface": 1, "underground": 1}
             have.add(ident)
+            if ident != "boss:primordial_wyrm":
+                extras.balance_spawns(data, load(os.path.join(BP, src.entities[ident])))
             dump(os.path.join(BP, os.path.relpath(path, src_bp)), data)
     for ident, spec in NEW_SPAWNS.items():
         assert ident not in have, ident
-        dump(os.path.join(BP, "spawn_rules", "teu_mobs", ident.split(":")[1] + ".json"), spawn_rule(ident, *spec))
+        if ident not in entities:
+            continue
+        rule = spawn_rule(ident, *spec)
+        extras.balance_spawns(rule, load(os.path.join(BP, src.entities[ident])))
+        dump(os.path.join(BP, "spawn_rules", "teu_mobs", ident.split(":")[1] + ".json"), rule)
+    # hostile mobs leave the hostile mobs of their own dimension alone
+    dims = dict(BOSS_DIMS)
+    for dirpath, _, fs in os.walk(os.path.join(BP, "spawn_rules")):
+        for name in fs:
+            d = load(os.path.join(dirpath, name))["minecraft:spawn_rules"]
+            text = json.dumps(d["conditions"])
+            dims[d["description"]["identifier"]] = ("the_end" if '"the_end"' in text else
+                                                    "nether" if any(t in text for t in ('"nether"', "soulsand", "basalt",
+                                                                                         "crimson", "warped", "spawn_ghast",
+                                                                                         "spawns_lava")) else "overworld")
+    peace = 0
+    for ident, dim in dims.items():
+        if ident not in entities:
+            continue
+        path = os.path.join(BP, src.entities[ident])
+        data = load(path)
+        if "attackable_target" in json.dumps(data) or ident.startswith("boss:"):
+            dump(path, extras.same_dimension_peace(data, dim, set(dims.values())))
+            peace += 1
+    print(f"  hostiles en paz con los de su dimensión: {peace}")
+    # bosses: no normal egg, an egg of their own in a separate group
+    for b in BOSSES:
+        if b in entities:
+            path = os.path.join(BP, src.entities[b])
+            data = load(path)
+            data["minecraft:entity"]["description"]["is_spawnable"] = False
+            dump(path, data)
     # structures: their feature (as in the add-on) and a rule in vanilla biomes
     for name, (biome, y, chance, pass_) in STRUCTURES.items():
         rel, data = features[name]
@@ -683,6 +716,7 @@ def build(src_dir):
                 dump(path, extras.fix_particle(extras.lighten_particle(load(path))))
                 n += 1
     print(f"  partículas aligeradas: {n}")
+    print(f"  huevos de jefe: {len(extras.write_boss_eggs(BP, RP, entities))}")
     tex = extras.particle_textures(RP)
     print(f"  texturas de partículas más claras: {sum(extras.clearer_particle_texture(t) for t in tex)}")
     fixes = 0

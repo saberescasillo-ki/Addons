@@ -128,36 +128,6 @@ const ATTACKS = {
             });
         });
     },
-    // gaze of the void: a beam aimed where you stood
-    "boss:sightful_obelisk_of_ender": (boss, ps) => {
-        const from = { x: boss.location.x, y: boss.location.y + 6, z: boss.location.z };
-        const lines = ps.map((p) => ({ x: p.location.x, y: p.location.y + 1, z: p.location.z }));
-        const draw = (id) => lines.forEach((to) => {
-            const n = Math.ceil(Math.hypot(to.x - from.x, to.y - from.y, to.z - from.z) * 1.5);
-            for (let k = 0; k <= n; k++) {
-                const t = k / n;
-                P(boss.dimension, id, { x: from.x + (to.x - from.x) * t, y: from.y + (to.y - from.y) * t,
-                    z: from.z + (to.z - from.z) * t });
-            }
-        });
-        for (let t = 0; t < 24; t += 6) later(t, () => draw("minecraft:endrod"));
-        later(26, () => {
-            draw("minecraft:dragon_breath_trail");
-            for (const p of players(boss, RANGE + 8)) {
-                for (const to of lines) {
-                    // distance from the player to the beam
-                    const vx = to.x - from.x, vy = to.y - from.y, vz = to.z - from.z;
-                    const wx = p.location.x - from.x, wy = p.location.y + 1 - from.y, wz = p.location.z - from.z;
-                    const t = Math.max(0, Math.min(1, (wx * vx + wy * vy + wz * vz) / (vx * vx + vy * vy + vz * vz || 1)));
-                    const d = Math.hypot(wx - vx * t, wy - vy * t, wz - vz * t);
-                    if (d < 1.6) {
-                        hurt(p, 8, boss);
-                        break;
-                    }
-                }
-            }
-        });
-    },
     // void rifts: three rifts round you collapse into one point
     "boss:void_pope": (boss, ps) => {
         for (const p of ps) {
