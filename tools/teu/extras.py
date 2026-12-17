@@ -574,7 +574,6 @@ def same_dimension_peace(data, dim, all_teu_dims):
 BOSS_EGGS = {"boss:floral_amalgam": ("Floral Amalgam", "#2f5a24", "#e86fb0"),
              "boss:primordial_wyrm": ("Primordial Wyrm", "#0b2238", "#3fc4c9"),
              "boss:pyrogen": ("Pyrogen", "#3a1405", "#ff8a1f"),
-             "boss:sculk_boss": ("Sculk Monstrosity", "#0b1d24", "#2fd3d8"),
              "boss:void_pope": ("Void Pope", "#160826", "#b45cff")}
 
 

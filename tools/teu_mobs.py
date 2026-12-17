@@ -56,7 +56,7 @@ BP = os.path.join(OUT, "TEUMobs_BP")
 RP = os.path.join(OUT, "TEUMobs_RP")
 MCADDON = os.path.join(OUT, "TEUMobs.mcaddon")
 NAME = "TEU Mobs"
-VERSION = [1, 5, 0]
+VERSION = [1, 6, 0]
 UUIDS = dict(bp="3b8e1f64-7a29-4c51-9d0e-2f6a8c4b7e13", bp_data="c1d74e98-5b36-4a2f-8e61-0a9f3d7c2b54",
              bp_script="8f2a6c31-9e47-4d18-b5a3-6c0e1f9d4a72", rp="5e9c2b17-4f83-4a6d-a1c8-7d3e0b6f2c95",
              rp_res="a4f61d38-2c95-4e7b-9b14-e8c3f0a5d261")
@@ -73,12 +73,14 @@ REMOVED = {"mob:wanderer", "mob:evupul", "mob:illager_balloon", "mob:shulk_joust
            "projectile:astrageldon_summon", "mob:sand_cyclord", "boss:irradiated_ghast",
            "boss:irradiated_ghast_sleeping",
            # 1.5
-           "boss:sightful_obelisk_of_ender", "mob:supreme_ender_eye", "mob:drenched_squid"}
-BOSSES = ["boss:floral_amalgam", "boss:primordial_wyrm", "boss:primordial_wyrm_clone", "boss:pyrogen", "boss:sculk_boss",
+           "boss:sightful_obelisk_of_ender", "mob:supreme_ender_eye", "mob:drenched_squid",
+           # 1.6
+           "mob:sculk_intro", "projectile:monstrosity_spawning"}
+BOSSES = ["boss:floral_amalgam", "boss:primordial_wyrm", "boss:primordial_wyrm_clone", "boss:pyrogen",
           
           "boss:void_pope"]
 # what summons the bosses (the item placers and projectiles are entities too)
-SUMMONERS = ["item:genesis_seed", "mob:sculk_intro",
+SUMMONERS = ["item:genesis_seed",
              "mob:tempered_forge"]
 NEVER = {"mechanic:entity_spawner", "mechanic:sf_entity_spawner", "mechanic:biome_ambience_tif",
          "mechanic:equipment_commands", "mechanic:meteor_spawner", "mechanic:meteor_shower", "mechanic:wind_noise",
@@ -88,7 +90,7 @@ NEVER = {"mechanic:entity_spawner", "mechanic:sf_entity_spawner", "mechanic:biom
          "item:dragonchick_egg", "item:bottle_of_souls",
          # the bosses have arenas now: no boss sleeping in a structure; the Torpendo lunges itself
          "item:torpendo_dash"} | REMOVED
-SUMMON_ITEMS = {"item:genesis_seed", "item:heart_of_darkness"}
+SUMMON_ITEMS = {"item:genesis_seed"}
 SUMMON_BLOCKS = {"block:tempered_forge", "block:ascendant_block"}
 
 # custom biome tag -> the vanilla biome that biome replaced (its tags)
@@ -155,7 +157,6 @@ STRUCTURES = {
     # the Overworld: the sky towers float over land, the cryo chambers lie under the snow
     "cryochamberscommand": (any_of("frozen"), {"distribution": "uniform", "extent": [-50, -30]}, 3, "after_underground_pass"),
     # the Nether: the obsidian home floats on the lava sea, the irradiated home holds the
-    "infernochambers": ([tag("nether")], {"distribution": "uniform", "extent": [31, 32]}, 2, "after_underground_pass"),
     "obsidianhome4": ([tag("nether")], 31, 2, "after_underground_pass"),
     # the bosses' own arenas from the add-on: the irradiated home (the sleeping Nuclear
     # Ghast, woken by the Inferno Death Whistle), the obelisk shrine (its frame, for the
@@ -174,7 +175,6 @@ DECOR = {"mob:ender_crystal_beacon", "mob:cloud_crystal_beacon"}
 SUMMON_RECIPES = {
     "block:ascendant_block": (["ABA", "BCB", "ABA"], {"A": "crying_obsidian", "B": "ender_eye", "C": "nether_star"}),
     "item:genesis_seed": (["ABA", "BCB", "ABA"], {"A": "spore_blossom", "B": "moss_block", "C": "golden_apple"}),
-    "item:heart_of_darkness": (["ABA", "BCB", "ABA"], {"A": "echo_shard", "B": "sculk_catalyst", "C": "recovery_compass"}),
     "block:tempered_forge": (["ABA", "CDC", "EFE"], {"A": "magma_block", "B": "blaze_rod", "C": "gold_block",
                                                      "D": "blast_furnace", "E": "crying_obsidian", "F": "netherite_block"}),
 }
@@ -261,7 +261,7 @@ def adapt_structures(src, keep_ids):
 
 
 BOSS_DIMS = {"boss:floral_amalgam": "overworld", "boss:primordial_wyrm": "overworld", "boss:primordial_wyrm_clone": "overworld",
-             "boss:sculk_boss": "overworld", "boss:pyrogen": "nether", "boss:void_pope": "the_end"}
+             "boss:pyrogen": "nether", "boss:void_pope": "the_end"}
 DIM_POOL = {"the_end": ["mob:flying_shulker", "mob:torpendo", "mob:endersent", "mob:grand_guritavoid"],
             "nether": ["mob:crystalized", "mob:creether", "mob:hovering_inferno"],
             "overworld": ["mob:winter_breeze", "mob:drowned_shark"]}

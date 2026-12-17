@@ -112,22 +112,6 @@ const ATTACKS = {
                 // ignore
             }
         }),
-    // sculk pulse: three waves that grow from the boss; jump over them
-    "boss:sculk_boss": (boss) => {
-        const c = { ...boss.location };
-        [4, 8, 12].forEach((r, i) => {
-            later(i * 10, () => ring(boss.dimension, c, r, "minecraft:sculk_soul_particle", 8 + r * 3));
-            later(i * 10 + 12, () => {
-                ring(boss.dimension, c, r, "minecraft:sonic_explosion", 6);
-                for (const p of players(boss, 16)) {
-                    if (ground(p) && Math.abs(Math.sqrt(dist2(p.location, c)) - r) < 1.3) {
-                        hurt(p, 6, boss);
-                        effect(p, "darkness", 3);
-                    }
-                }
-            });
-        });
-    },
     // void rifts: three rifts round you collapse into one point
     "boss:void_pope": (boss, ps) => {
         for (const p of ps) {
