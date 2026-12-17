@@ -56,21 +56,27 @@ BP = os.path.join(OUT, "TEUMobs_BP")
 RP = os.path.join(OUT, "TEUMobs_RP")
 MCADDON = os.path.join(OUT, "TEUMobs.mcaddon")
 NAME = "TEU Mobs"
-VERSION = [1, 3, 0]
+VERSION = [1, 4, 0]
 UUIDS = dict(bp="3b8e1f64-7a29-4c51-9d0e-2f6a8c4b7e13", bp_data="c1d74e98-5b36-4a2f-8e61-0a9f3d7c2b54",
              bp_script="8f2a6c31-9e47-4d18-b5a3-6c0e1f9d4a72", rp="5e9c2b17-4f83-4a6d-a1c8-7d3e0b6f2c95",
              rp_res="a4f61d38-2c95-4e7b-9b14-e8c3f0a5d261")
 
-MOBS = """specter giant_squid torpendo hovering_inferno sky_seeker soulerized_ghast
-winter_breeze endersent unholy_assalter ghast_balloon shulk end_mooshroom redstone_golem angry_strider flying_shulker
-inviseer astral_orbiter aeroslime creether prismider drenched_squid lurer deer drowned_shark praiser
-turkey exorcist solaronemone abyss_guardian blighted_eye crystalized eternal_iris orthoceras grand_guritavoid""".split()
-REMOVED = {"mob:wanderer", "mob:evupul", "mob:illager_balloon", "mob:shulk_jouster"}
+MOBS = """torpendo hovering_inferno soulerized_ghast winter_breeze endersent unholy_assalter ghast_balloon
+angry_strider flying_shulker astral_orbiter creether prismider drenched_squid lurer drowned_shark
+praiser exorcist abyss_guardian crystalized orthoceras grand_guritavoid""".split()
+REMOVED = {"mob:wanderer", "mob:evupul", "mob:illager_balloon", "mob:shulk_jouster",
+           # 1.4: also left out at the user's request (with their minions, items and structures)
+           "mob:redstone_golem", "mob:eternal_iris", "mob:shulk", "mob:blighted_eye", "mob:end_mooshroom",
+           "mob:end_cow", "mob:sculk_leach", "mob:inviseer", "mob:giant_squid", "mob:specter", "mob:aeroslime",
+           "mob:solaling", "mob:solaronemone", "mob:sky_seeker", "mob:sky_seeker_sleeping", "mob:void_wyrmling",
+           "mob:juvenile_pet_wyrm", "mob:deer", "mob:turkey", "boss:astrageldon", "projectile:stellar_communicator",
+           "projectile:astrageldon_summon", "mob:sand_cyclord", "boss:irradiated_ghast",
+           "boss:irradiated_ghast_sleeping"}
 BOSSES = ["boss:floral_amalgam", "boss:primordial_wyrm", "boss:primordial_wyrm_clone", "boss:pyrogen", "boss:sculk_boss",
-          "boss:astrageldon", "boss:irradiated_ghast", "boss:irradiated_ghast_sleeping",
+          
           "boss:sightful_obelisk_of_ender", "boss:void_pope"]
 # what summons the bosses (the item placers and projectiles are entities too)
-SUMMONERS = ["item:genesis_seed", "projectile:stellar_communicator", "mob:supreme_ender_eye", "mob:sculk_intro",
+SUMMONERS = ["item:genesis_seed", "mob:supreme_ender_eye", "mob:sculk_intro",
              "mob:tempered_forge"]
 NEVER = {"mechanic:entity_spawner", "mechanic:sf_entity_spawner", "mechanic:biome_ambience_tif",
          "mechanic:equipment_commands", "mechanic:meteor_spawner", "mechanic:meteor_shower", "mechanic:wind_noise",
@@ -80,8 +86,7 @@ NEVER = {"mechanic:entity_spawner", "mechanic:sf_entity_spawner", "mechanic:biom
          "item:dragonchick_egg", "item:bottle_of_souls",
          # the bosses have arenas now: no boss sleeping in a structure; the Torpendo lunges itself
          "item:torpendo_dash"} | REMOVED
-SUMMON_ITEMS = {"item:genesis_seed", "item:stellar_communicator", "item:supreme_ender_eye", "item:heart_of_darkness",
-                "item:inferno_death_whistle"}
+SUMMON_ITEMS = {"item:genesis_seed", "item:supreme_ender_eye", "item:heart_of_darkness"}
 SUMMON_BLOCKS = {"block:tempered_forge", "block:obelisk_frame", "block:ascendant_block"}
 
 # custom biome tag -> the vanilla biome that biome replaced (its tags)
@@ -113,26 +118,12 @@ def any_of(*tags):
 NEW_SPAWNS = {
     # the End (the add-on spawned these on its End blocks and biomes)
     "mob:torpendo": ("monster", 3, (1, 1), END, "surface", {}),
-    "mob:inviseer": ("monster", 3, (1, 1), END, "surface", {}),
-    "mob:blighted_eye": ("monster", 3, (1, 2), END, "surface", {}),
-    "mob:eternal_iris": ("monster", 2, (1, 1), END, "surface", {}),
     "mob:endersent": ("monster", 1, (1, 1), END, "surface", {}),
-    "mob:shulk": ("monster", 4, (1, 3), END, "surface", {}),
     "mob:flying_shulker": ("monster", 3, (1, 2), END, "surface", {}),
     "mob:astral_orbiter": ("monster", 2, (1, 1), END, "surface", {}),
     "mob:grand_guritavoid": ("monster", 1, (1, 1), END, "surface", {}),
-    "mob:end_mooshroom": ("animal", 8, (2, 4), END, "surface", {}),
     # the Overworld (the add-on spawned these in its sky and weather biomes)
-    "mob:specter": ("monster", 3, (1, 1), OVERWORLD, "surface",
-                    {"minecraft:brightness_filter": {"min": 0, "max": 7, "adjust_for_weather": True},
-                     "minecraft:height_filter": {"min": 90, "max": 320}}),
-    "mob:sky_seeker": ("monster", 2, (1, 1), OVERWORLD, "surface", {"minecraft:height_filter": {"min": 120, "max": 320}}),
-    "mob:aeroslime": ("monster", 4, (1, 2), OVERWORLD, "surface", {"minecraft:height_filter": {"min": 110, "max": 320}}),
     "mob:winter_breeze": ("monster", 5, (1, 1), any_of("frozen"), "surface", {}),
-    "mob:solaronemone": ("monster", 3, (1, 1), any_of("desert"), "surface",
-                         {"minecraft:brightness_filter": {"min": 10, "max": 15, "adjust_for_weather": True}}),
-    "mob:redstone_golem": ("monster", 1, (1, 1), any_of("roofed_forest", "taiga"), "surface",
-                           {"minecraft:brightness_filter": {"min": 0, "max": 7, "adjust_for_weather": True}}),
     "mob:abyss_guardian": ("monster", 2, (1, 1), [{"all_of": [tag("ocean"), tag("deep")]}], "underwater", {}),
     # the Nether
     "mob:hovering_inferno": ("monster", 3, (1, 1), any_of("nether_wastes", "basalt_deltas"), "nether", {}),
@@ -160,10 +151,6 @@ STRUCTURES = {
     "portalstructure2": (END, END_Y, 0.20, "after_surface_pass"),
     "portalstructure4": (END, END_Y, 0.20, "after_surface_pass"),
     # the Overworld: the sky towers float over land, the cryo chambers lie under the snow
-    "skytower": (any_of("forest", "plains", "mountains"), {"distribution": "uniform", "extent": [260, 280]}, 2,
-                 "after_surface_pass"),
-    "starstructure4": (any_of("plains", "birch", "savanna"), {"distribution": "uniform", "extent": [260, 280]}, 1.5,
-                       "after_surface_pass"),
     "cryochamberscommand": (any_of("frozen"), {"distribution": "uniform", "extent": [-50, -30]}, 3, "after_underground_pass"),
     # the Nether: the obsidian home floats on the lava sea, the irradiated home holds the
     "infernochambers": ([tag("nether")], {"distribution": "uniform", "extent": [31, 32]}, 2, "after_underground_pass"),
@@ -171,7 +158,6 @@ STRUCTURES = {
     # the bosses' own arenas from the add-on: the irradiated home (the sleeping Nuclear
     # Ghast, woken by the Inferno Death Whistle), the obelisk shrine (its frame, for the
     # Supreme Eye of Ender) and the void sanctuary (the Void Pope's ritual)
-    "irradiatedhome4": (any_of("basalt_deltas"), {"distribution": "uniform", "extent": [40, 50]}, 4, "underground_pass"),
     "portalstructure3": (END, END_Y, 0.4, "after_surface_pass"),
     "voidstructure4": (END, END_Y, 0.4, "after_surface_pass"),
 }
@@ -185,12 +171,8 @@ DECOR = {"mob:ender_crystal_beacon", "mob:cloud_crystal_beacon"}
 
 # boss summoners, crafted from vanilla materials of a similar rank
 SUMMON_RECIPES = {
-    "item:inferno_death_whistle": (["ABA", " C ", " D "], {"A": "ghast_tear", "B": "goat_horn", "C": "magma_cream",
-                                                            "D": "blaze_rod"}),
     "block:ascendant_block": (["ABA", "BCB", "ABA"], {"A": "crying_obsidian", "B": "ender_eye", "C": "nether_star"}),
     "item:genesis_seed": (["ABA", "BCB", "ABA"], {"A": "spore_blossom", "B": "moss_block", "C": "golden_apple"}),
-    "item:stellar_communicator": (["ABA", "CDC", " C "], {"A": "amethyst_block", "B": "end_crystal", "C": "echo_shard",
-                                                          "D": "nether_star"}),
     "item:supreme_ender_eye": ([" A ", "CBD", " E "], {"A": "shulker_shell", "B": "ender_eye", "C": "end_crystal",
                                                         "D": "dragon_breath", "E": "nether_star"}),
     "block:obelisk_frame": (["ABA", "BCB", "ABA"], {"A": "end_stone_bricks", "B": "obsidian", "C": "ender_eye"}),
@@ -280,9 +262,9 @@ def adapt_structures(src, keep_ids):
     return done
 
 
-DIM_POOL = {"the_end": ["mob:shulk", "mob:flying_shulker", "mob:blighted_eye", "mob:inviseer"],
+DIM_POOL = {"the_end": ["mob:flying_shulker", "mob:torpendo", "mob:endersent", "mob:grand_guritavoid"],
             "nether": ["mob:crystalized", "mob:creether", "mob:hovering_inferno"],
-            "overworld": ["mob:specter", "mob:redstone_golem"]}
+            "overworld": ["mob:winter_breeze", "mob:drowned_shark"]}
 
 
 # --- 1.1 balance ---------------------------------------------------------------------------------
@@ -453,7 +435,7 @@ def build(src_dir):
     if missing:
         raise SystemExit(f"no existen: {missing}")
     closure = Closure(src, start)
-    keep_ids = set(start) | DECOR | {"mob:sky_seeker_sleeping"}
+    keep_ids = set(start) | DECOR
     structures = adapt_structures(src, keep_ids)
     features = {n: structure_feature(src, n) for n in STRUCTURES}
     closure.add_words(set(SUMMON_ITEMS | SUMMON_BLOCKS), "functions/summon")
@@ -515,6 +497,7 @@ def build(src_dir):
             data = map_biomes(data)
         tweak_entity(ident, data)
         extras.balance_entity(extras.fix_entity_fields(data))
+        extras.drop_commands_naming(data, REMOVED)
         e = data["minecraft:entity"]
         if ident in boss_loot:
             e.setdefault("components", {})["minecraft:loot"] = {"table": boss_loot[ident]}
@@ -617,9 +600,7 @@ def build(src_dir):
     for rel in sorted(files):
         dm.copy(scripts_dir, out_scripts, rel)
     shutil.copyfile(os.path.join(HERE, "teu", "boss_attacks.js"), os.path.join(out_scripts, "teu_boss_attacks.js"))
-    with open(os.path.join(out_scripts, "teu_whistle.js"), "w", encoding="utf-8", newline="\n") as f:
-        f.write(extras.WHISTLE_JS)
-    imports = ["teu_block_components", "teu_torpendo", "teu_boss_attacks", "teu_whistle"] + [f[:-3] for f in extra_files]
+    imports = ["teu_block_components", "teu_torpendo", "teu_boss_attacks"] + [f[:-3] for f in extra_files]
     with open(os.path.join(out_scripts, "main.js"), "w", encoding="utf-8", newline="\n") as f:
         f.write("".join(f"import './{i}.js';\n" for i in imports))
     dm.copy(src_bp, BP, "pack_icon.png")

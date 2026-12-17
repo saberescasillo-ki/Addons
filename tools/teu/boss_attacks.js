@@ -128,32 +128,6 @@ const ATTACKS = {
             });
         });
     },
-    // gravitational eclipse: everyone floats up, then is slammed down
-    "boss:astrageldon": (boss, ps) => {
-        for (const p of ps) {
-            effect(p, "levitation", 1.5, 2);
-            ring(boss.dimension, p.location, 1.2, "minecraft:endrod", 12);
-        }
-        later(32, () => {
-            for (const p of players(boss)) {
-                try {
-                    p.applyKnockback(0, 0, 0, -2.5);
-                } catch {
-                    // ignore
-                }
-                P(boss.dimension, "minecraft:totem_particle", p.location);
-            }
-        });
-        later(42, () => {
-            for (const p of players(boss)) hurt(p, 5, boss);
-        });
-    },
-    // radioactive rain: toxic spots
-    "boss:irradiated_ghast": (boss, ps) => delayedSpots(boss, spotsAround(ps, 7, 14), "minecraft:electric_spark_particle", 2,
-        "minecraft:villager_happy", 2, (p) => {
-            hurt(p, 4, boss);
-            effect(p, "poison", 4);
-        }),
     // gaze of the void: a beam aimed where you stood
     "boss:sightful_obelisk_of_ender": (boss, ps) => {
         const from = { x: boss.location.x, y: boss.location.y + 6, z: boss.location.z };

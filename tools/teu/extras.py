@@ -447,3 +447,26 @@ def drop_missing_animations(data, defined):
     for k in gone:
         del anims[k]
     return data
+
+
+def drop_commands_naming(data, ids):
+    """Commands that summon or name entities that are not in the pack any more."""
+    pat = re.compile("|".join(re.escape(i) + r"\b" for i in sorted(ids)))
+
+    def walk(o):
+        if isinstance(o, dict):
+            for k, v in list(o.items()):
+                if k == "queue_command" and isinstance(v, dict):
+                    c = v.get("command")
+                    cmds = [x for x in ([c] if isinstance(c, str) else list(c or [])) if not pat.search(x)]
+                    if cmds:
+                        v["command"] = cmds
+                    else:
+                        del o[k]
+                        continue
+                walk(v)
+        elif isinstance(o, list):
+            for v in o:
+                walk(v)
+    walk(data)
+    return data
